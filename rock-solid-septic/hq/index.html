@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rock Solid HQ demo</title>
+<meta name="claude:search" content="A clickable demo of Rock Solid HQ, a job board for a septic company with three locations. Move jobs between columns and watch the automatic customer texts fire, send pump-out reminders, and see reviews by location and calls by ad source. Sample data, dark theme with lime accents, built by Lazy Marketing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0c0b;--ink:#f1f0e8;--mut:#a9a89f;--lime:#c1e03d;--card:#171716;--card2:#1f1f1d;--line:#2a2a27;--bad:#ff7a59}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,Helvetica,Arial,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px max(3vw,14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px}
+.brand i{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--lime);color:#0c0c0b;font-style:normal;font-size:13px}
+.demo{font-size:12px;font-weight:800;color:#0c0c0b;background:var(--lime);border-radius:99px;padding:3px 10px}
+.sp{flex:1}
+.top select,.top button{background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:40px}
+.top .go{background:var(--lime);color:#0c0c0b;border-color:var(--lime);font-weight:800}
+.tabs{display:flex;gap:6px;padding:10px max(3vw,14px);border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{background:none;border:0;color:var(--mut);font-weight:800;padding:8px 12px;border-radius:9px;white-space:nowrap;flex:none}
+.tabs button[aria-selected=true]{background:var(--card2);color:var(--ink)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;padding:18px max(3vw,14px)}
+@media(max-width:980px){.main{grid-template-columns:1fr}}
+</style>
+<header class="top">
+  <div class="brand"><i>RS</i>Rock Solid HQ</div>
+  <span class="demo">Demo, sample data</span>
+  <span class="sp"></span>
+  <select id="loc" aria-label="Location"><option value="all">All locations</option><option>Spartanburg</option><option>Greenville</option><option>Greer</option></select>
+  <button class="go" id="missed">Simulate a missed call</button>
+  <button id="reset">Reset demo</button>
+</header>
+<nav class="tabs" role="tablist" id="tabs"></nav>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font-size:26px;font-weight:900;line-height:1.1}
+.kpi span{font-size:12.5px;color:var(--mut)}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.board{display:grid;grid-template-columns:repeat(4,minmax(185px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:300px}
+.col.over{outline:2px dashed var(--lime)}
+.col h3{margin:2px 4px 10px;font-size:13px;font-weight:800;color:var(--mut);display:flex;justify-content:space-between}
+.job{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:10px 11px;margin-bottom:8px;cursor:grab}
+.job.sel{border-color:var(--lime)}
+.job b{display:block;font-size:14.5px}
+.job small{color:var(--mut);display:block}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;align-items:center}
+.chip{font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 8px;background:#2c2c29;color:var(--ink)}
+.chip.src{background:#26300c;color:var(--lime)}
+.chip.em{background:#3a1d14;color:var(--bad)}
+.adv{margin-left:auto;background:var(--lime);color:#0c0c0b;border:0;border-radius:8px;font-weight:900;padding:4px 9px;min-height:30px}
+.hint{color:var(--mut);font-size:13px;margin:10px 2px 0}
+.panel{display:none}.panel.on{display:block}
+</style>
+<div class="main">
+<div>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="panel on" id="p-board">
+    <div class="board" id="board"></div>
+    <p class="hint">Drag a job to another column, or tap its arrow. Each move fires the text Rock Solid would send automatically. Tap a job to see its history.</p>
+  </section>
+
+<style>
+.tbl{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tbl th{text-align:left;font-size:12.5px;color:var(--mut);padding:10px 12px;border-bottom:1px solid var(--line);font-weight:800}
+.tbl td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl button{background:var(--lime);color:#0c0c0b;border:0;border-radius:8px;font-weight:800;padding:7px 10px;min-height:36px}
+.tbl button:disabled{background:#2c2c29;color:var(--mut)}
+.st-over{color:var(--bad);font-weight:800}.st-due{color:var(--lime);font-weight:800}.st-soon{color:var(--mut)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 12px}}
+.bars{display:grid;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 70px;gap:10px;align-items:center}
+.bar div{height:14px;border-radius:99px;background:#2c2c29;overflow:hidden}
+.bar div i{display:block;height:100%;background:var(--lime);border-radius:99px}
+.bar span:last-child{text-align:right;font-weight:800}
+.sub{font-size:14px;color:var(--mut);margin:16px 2px 8px}
+</style>
+  <section class="panel" id="p-rem">
+    <p class="sub" style="margin-top:0">Past customers by last pump-out. Most homes need one every 3 to 5 years, so anyone at 3 years or more gets a reminder.</p>
+    <div class="scroll"><table class="tbl stack"><thead><tr><th>Customer</th><th>Town</th><th>Last pumped</th><th>Status</th><th></th></tr></thead><tbody id="rem"></tbody></table></div>
+  </section>
+
+  <section class="panel" id="p-rev">
+    <p class="sub" style="margin-top:0">Google reviews on each profile. Every finished job gets the review link for the location closest to it, so Greenville and Greer catch up.</p>
+    <div class="bars" id="revbars"></div>
+    <p class="sub">This month, by location (sample)</p>
+    <div class="bars" id="revmonth"></div>
+  </section>
+
+  <section class="panel" id="p-ads">
+    <p class="sub" style="margin-top:0">Where calls came from and what each campaign spent for every booked job. Sample numbers to show the layout.</p>
+    <div class="scroll"><table class="tbl stack"><thead><tr><th>Campaign</th><th>Calls</th><th>Booked jobs</th><th>Ad spend</th><th>Cost per booked job</th></tr></thead><tbody id="ads"></tbody></table></div>
+    <p class="sub">Calls by source this month</p>
+    <div class="bars" id="srcbars"></div>
+  </section>
+</div>
+
+<style>
+.side{display:grid;gap:14px;align-content:start}
+.phone{background:#000;border:1px solid var(--line);border-radius:28px;padding:14px;position:sticky;top:14px}
+.phone h4{margin:0 0 4px;font-size:13px;color:var(--mut);text-align:center;font-weight:600}
+.phone h5{margin:0 0 12px;font-size:12px;color:var(--mut);text-align:center;font-weight:600}
+.msgs{display:grid;gap:8px;min-height:180px;max-height:360px;overflow-y:auto;align-content:end}
+.msg{background:#2a2a2c;border-radius:16px 16px 16px 4px;padding:9px 12px;font-size:14px;animation:pop .3s ease}
+.msg small{display:block;color:var(--mut);font-size:11px;margin-top:4px}
+@keyframes pop{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+.empty{color:var(--mut);font-size:13px;text-align:center;align-self:center}
+.det{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.det h4{margin:0 0 2px;font-size:17px}
+.det p{margin:0 0 10px;color:var(--mut);font-size:13.5px}
+.det ol{margin:0;padding-left:18px;font-size:13.5px}
+.det li{margin-bottom:6px}
+.det li span{color:var(--mut)}
+@media(max-width:980px){.phone{position:static}}
+.toast{display:none}
+@media(max-width:980px){.toast{display:block;position:fixed;left:12px;right:12px;bottom:12px;background:#2a2a2c;border:1px solid var(--lime);border-radius:16px;padding:12px 14px;font-size:14px;z-index:9;transform:translateY(140%);transition:transform .25s}.toast.show{transform:none}.toast b{display:block;font-size:12px;color:var(--lime);margin-bottom:3px}}
+</style>
+<aside class="side">
+  <div class="phone" aria-live="polite">
+    <h4>Customer's phone</h4>
+    <h5 id="to">Texts sent automatically show here</h5>
+    <div class="msgs" id="msgs"><p class="empty">Move a job or press "Simulate a missed call."</p></div>
+  </div>
+  <div class="det" id="det"><h4>Job history</h4><p>Tap a job to see every automatic step.</p></div>
+</aside>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const COLS=[["new","New calls"],["sched","Scheduled"],["done","Job done"],["rev","Review received"]];
+const REVLINK={Spartanburg:"g.page/rocksolid-spartanburg",Greenville:"g.page/rocksolid-greenville",Greer:"g.page/rocksolid-greer"};
+const SEED=()=>[
+ {id:1,name:"Dana W.",town:"Boiling Springs",loc:"Spartanburg",type:"Emergency backup",src:"Google Ads",em:1,stage:"new",log:[["2:14 AM","Missed call. Text-back sent"]]},
+ {id:2,name:"Marcus T.",town:"Taylors",loc:"Greenville",type:"Pump-out quote",src:"Local Services",stage:"new",log:[["9:05 AM","Call answered"]]},
+ {id:3,name:"Kim R.",town:"Duncan",loc:"Greer",type:"Home sale inspection",src:"Agent referral",stage:"new",log:[["10:40 AM","Booked online by agent"]]},
+ {id:4,name:"The Lopez family",town:"Inman",loc:"Spartanburg",type:"Pump-out, 1,000 gal",src:"Google Maps",stage:"sched",log:[["Mon","Call answered"],["Mon","Booked Thu, 10 to 12"]]},
+ {id:5,name:"Brian K.",town:"Simpsonville",loc:"Greenville",type:"Drainfield repair",src:"Google Ads",stage:"sched",log:[["Tue","Form filled on drainfield page"],["Tue","Site visit booked"]]},
+ {id:6,name:"Alicia P.",town:"Greer",loc:"Greer",type:"Pump-out",src:"Instagram",stage:"done",log:[["Wed","Called after seeing a reel"],["Thu","Job done"]]},
+ {id:7,name:"Hendricks Realty",town:"Spartanburg",loc:"Spartanburg",type:"Home sale inspection",src:"Agent referral",stage:"done",log:[["Wed","Inspection booked by agent"],["Thu","Report sent to buyer and agent"]]},
+ {id:8,name:"Tom and Rita S.",town:"Landrum",loc:"Spartanburg",type:"New install",src:"Website",stage:"rev",log:[["Nov 30","Install finished"],["Dec 1","Review received, 5 stars"]]},
+ {id:9,name:"Gary N.",town:"Travelers Rest",loc:"Greenville",type:"Emergency backup",src:"Google Ads",em:1,stage:"rev",log:[["Dec 18","Job done"],["Dec 19","Review received, 5 stars"]]}
+];
+const REMSEED=()=>[
+ {n:"The Millers",t:"Inman",d:"2023-01-10"},{n:"Hill family",t:"Chesnee",d:"2021-03-02"},{n:"J. Ortiz",t:"Greer",d:"2023-06-21"},
+ {n:"P. Nguyen",t:"Taylors",d:"2022-11-15"},{n:"The Carters",t:"Boiling Springs",d:"2024-08-03"},{n:"R. Bell",t:"Simpsonville",d:"2020-12-01"},
+ {n:"S. Patel",t:"Lyman",d:"2023-12-19"},{n:"W. Gray",t:"Duncan",d:"2025-04-30"}
+];
+let S;
+const save=()=>{try{localStorage.setItem('rshq',JSON.stringify(S))}catch(e){}};
+const load=()=>{try{const v=JSON.parse(localStorage.getItem('rshq'));if(v&&v.jobs)return v}catch(e){}return null};
+const fresh=()=>({jobs:SEED(),rem:REMSEED().map(r=>({...r,sent:0})),tab:"board",loc:"all",sel:null,msgs:[],to:"",next:20});
+S=load()||fresh();
+const now=()=>new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const first=n=>n.split(' ')[0]==='The'?n.replace(/^The /,'')+'':n.split(' ')[0];
+const text=(j,stage)=>{
+ const f=first(j.name);
+ if(stage==="new")return `Sorry we missed you, this is Rock Solid. Is it an emergency? Reply 1 and we'll call right back, or 2 to schedule.`;
+ if(stage==="sched")return `Hi ${f}, your Rock Solid crew is set for tomorrow, 10 to 12 AM. If you know where the tank lid is, mark it with a flag.`;
+ if(stage==="done"){
+  if(/inspection/i.test(j.type))return `Here's your inspection report with photos and camera video: rocksolid.report/${j.id}. Questions? Just reply.`;
+  return `Thanks for having us out, ${f}! If we did right by you, a quick Google review helps a lot: ${REVLINK[j.loc]}`;}
+ if(stage==="rev")return /install/i.test(j.type)?`Thank you for the review, ${f}! We'll check in before your 1-year install warranty ends.`:`Thank you for the review, ${f}! We'll text you when your tank is due for its next pump-out.`;
+};
+const LOGTXT={new:"Moved to New calls",sched:"Scheduled. Arrival text sent",done:"Job done. Review link sent",rev:"Review received, 5 stars. Thank-you sent"};
+let tt;const send=(to,msg)=>{S.to=to;S.msgs=[...S.msgs.slice(-30),{to,m:msg,t:now()}];const el=$('toast');el.innerHTML=`<b>Text sent to ${esc(to)}</b>${esc(msg)}`;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),3500);};
+const move=(id,stage)=>{
+ const j=S.jobs.find(x=>x.id===id);if(!j||j.stage===stage)return;
+ j.stage=stage;let l=LOGTXT[stage];
+ if(stage==="done"&&/inspection/i.test(j.type))l="Job done. Report sent to homeowner and agent";
+ if(stage==="rev"){S.radd=S.radd||{};S.radd[j.loc]=(S.radd[j.loc]||0)+1}
+ j.log.push([now(),l]);send(j.name,text(j,stage));S.sel=id;render();
+};
+const vis=()=>S.jobs.filter(j=>S.loc==="all"||j.loc===S.loc);
+const kpis=()=>{
+ const v=vis();const booked=v.filter(j=>j.stage!=="new").length;
+ const ads=v.filter(j=>/Google Ads|Local Services/.test(j.src)).length;
+ const due=S.rem.filter(r=>yrs(r.d)>=3&&!r.sent).length;
+ const k=[[v.length,"calls and requests this week"],[booked,"booked jobs"],[ads,"from Google Ads and Local Services"],[v.filter(j=>j.stage==="rev").length,"new reviews this week"],[due,"pump-out reminders due"]];
+ $('kpis').innerHTML=k.map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+};
+const board=()=>{
+ const v=vis();
+ $('board').innerHTML=COLS.map(([k,h],ci)=>{const js=v.filter(j=>j.stage===k);
+  return `<div class="col" data-col="${k}"><h3>${esc(h)}<span>${js.length}</span></h3>${js.map(j=>`<div class="job${S.sel===j.id?' sel':''}" draggable="true" data-id="${j.id}" tabindex="0"><b>${esc(j.name)}</b><small>${esc(j.type)} · ${esc(j.town)}</small><div class="chips">${j.em?'<span class="chip em">Emergency</span>':''}<span class="chip src">${esc(j.src)}</span><span class="chip">${esc(j.loc)}</span>${ci<COLS.length-1?`<button class="adv" data-adv="${j.id}" aria-label="Move ${esc(j.name)} to ${esc(COLS[ci+1][1])}">→</button>`:''}</div></div>`).join('')}</div>`}).join('');
+};
+const det=()=>{
+ const j=S.jobs.find(x=>x.id===S.sel);
+ if(!j){$('det').innerHTML='<h4>Job history</h4><p>Tap a job to see every automatic step.</p>';return}
+ $('det').innerHTML=`<h4>${esc(j.name)}</h4><p>${esc(j.type)} · ${esc(j.town)} · ${esc(j.loc)} profile · came from ${esc(j.src)}</p><ol>${j.log.map(([t,l])=>`<li>${esc(l)} <span>· ${esc(t)}</span></li>`).join('')}</ol>`;
+};
+const phone=()=>{
+ $('to').textContent=S.to?`To: ${S.to}`:'Texts sent automatically show here';
+ const ms=S.msgs.filter(x=>x.to===S.to).slice(-4);
+ $('msgs').innerHTML=ms.length?ms.map(x=>`<div class="msg">${esc(x.m)}<small>Rock Solid · ${esc(x.t)}</small></div>`).join(''):'<p class="empty">Move a job or press "Simulate a missed call."</p>';
+ $('msgs').scrollTop=1e6;
+};
+function yrs(d){const a=new Date(d+'T12:00:00');return (new Date()-a)/31557600000}
+const rem=()=>{
+ const rows=[...S.rem].sort((a,b)=>yrs(b.d)-yrs(a.d));
+ $('rem').innerHTML=rows.map(r=>{const y=yrs(r.d);const st=y>=5?['Overdue','st-over']:y>=3?['Due now','st-due']:['Not yet','st-soon'];
+  const dt=new Date(r.d+'T12:00:00').toLocaleDateString('en-US',{month:'short',year:'numeric'});
+  return `<tr><td><b>${esc(r.n)}</b></td><td>${esc(r.t)}</td><td>${esc(dt)} (${y.toFixed(1)} yrs)</td><td class="${st[1]}">${st[0]}</td><td>${y>=3?`<button data-rem="${esc(r.n)}" ${r.sent?'disabled':''}>${r.sent?'Reminder sent':'Send reminder'}</button>`:''}</td></tr>`}).join('');
+};
+const bars=(el,items,max)=>{$(el).innerHTML=items.map(([l,v,s])=>`<div class="bar"><span>${esc(l)}</span><div><i style="width:${Math.max(2,Math.round(v/max*100))}%"></i></div><span>${esc(s??v)}</span></div>`).join('')};
+const rev=()=>{
+ const c={Spartanburg:190,Greenville:23,Greer:7};Object.entries(S.radd||{}).forEach(([k,v])=>c[k]+=v);
+ bars('revbars',Object.entries(c),Math.max(...Object.values(c)));
+ bars('revmonth',[["Spartanburg",14],["Greenville",9],["Greer",6]],14);
+};
+const ads=()=>{
+ const rows=[["Brand","rock solid septic",18,12,210],["Emergency, 24/7","Greenville, Spartanburg, Greer",34,19,1140],["Pumping by town","Greenville, Greer",41,22,880],["Drainfield and repair","40-mile radius",12,4,520],["Home sale inspections","Greenville and Spartanburg counties",9,6,260]];
+ $('ads').innerHTML=rows.map(r=>`<tr><td><b>${esc(r[0])}</b><br><span style="color:var(--mut);font-size:12.5px">${esc(r[1])}</span></td><td>${r[2]}</td><td>${r[3]}</td><td>$${r[4].toLocaleString('en-US')}</td><td><b>$${Math.round(r[4]/r[3])}</b></td></tr>`).join('');
+ bars('srcbars',[["Google Ads",86],["Local Services",31],["Google Maps",44],["Website",17],["Instagram",9],["Agents",12]],86);
+};
+const TABS=[["board","Job board"],["rem","Pump-out reminders"],["rev","Reviews by location"],["ads","Calls and ads"]];
+const tabs=()=>{
+ $('tabs').innerHTML=TABS.map(([k,h])=>`<button role="tab" aria-selected="${S.tab===k}" data-tab="${k}">${esc(h)}</button>`).join('');
+ TABS.forEach(([k])=>$('p-'+k).classList.toggle('on',S.tab===k));
+};
+function render(){$('loc').value=S.loc;tabs();kpis();board();det();phone();rem();rev();ads();save()}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-adv]');if(a){e.stopPropagation();const j=S.jobs.find(x=>x.id==a.dataset.adv);const i=COLS.findIndex(c=>c[0]===j.stage);move(j.id,COLS[i+1][0]);return}
+ const t=e.target.closest('[data-tab]');if(t){S.tab=t.dataset.tab;render();return}
+ const r=e.target.closest('[data-rem]');if(r){const x=S.rem.find(y=>y.n===r.dataset.rem);x.sent=1;send(x.n,`Hi ${first(x.n)}, it's been ${Math.floor(yrs(x.d))} years since we pumped your tank. Most homes need it every 3 to 5. Want to get on the schedule? Reply YES and we'll book you.`);render();return}
+ const j=e.target.closest('.job');if(j){S.sel=+j.dataset.id;render();}
+});
+document.addEventListener('keydown',e=>{const j=e.target.closest&&e.target.closest('.job');if(j&&(e.key==='Enter'||e.key===' ')){e.preventDefault();S.sel=+j.dataset.id;render()}});
+let drag=null;
+document.addEventListener('dragstart',e=>{const j=e.target.closest('.job');if(j){drag=+j.dataset.id;e.dataTransfer.effectAllowed='move'}});
+document.addEventListener('dragover',e=>{const c=e.target.closest('.col');if(c&&drag){e.preventDefault();document.querySelectorAll('.col').forEach(x=>x.classList.toggle('over',x===c))}});
+document.addEventListener('dragleave',e=>{const c=e.target.closest('.col');if(c&&!c.contains(e.relatedTarget))c.classList.remove('over')});
+document.addEventListener('drop',e=>{const c=e.target.closest('.col');if(c&&drag){e.preventDefault();c.classList.remove('over');move(drag,c.dataset.col);drag=null}});
+document.addEventListener('dragend',()=>{drag=null;document.querySelectorAll('.col').forEach(x=>x.classList.remove('over'))});
+$('loc').addEventListener('change',e=>{S.loc=e.target.value;render()});
+const NAMES=[["Chris M.","Moore","Spartanburg"],["Leah B.","Mauldin","Greenville"],["Darnell J.","Greer","Greer"],["Erin F.","Lyman","Spartanburg"],["Sam H.","Fountain Inn","Greenville"]];
+$('missed').addEventListener('click',()=>{
+ const p=NAMES[(S.next-20)%NAMES.length];const id=S.next++;
+ const j={id,name:p[0],town:p[1],loc:p[2],type:"Emergency backup",src:["Google Ads","Local Services","Google Maps"][id%3],em:1,stage:"new",log:[[now(),"Missed call. Text-back sent within a minute"]]};
+ S.jobs.unshift(j);S.tab="board";if(S.loc!=="all"&&S.loc!==j.loc)S.loc="all";S.sel=id;send(j.name,text(j,"new"));render();
+});
+$('reset').addEventListener('click',()=>{S=fresh();render()});
+render();
+}
+</script>
+</body>
+</html>
