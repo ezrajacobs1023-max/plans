@@ -173,7 +173,7 @@ const first=n=>n.split(' ')[0]==='The'?n.replace(/^The /,'')+'':n.split(' ')[0];
 const text=(j,stage)=>{
  const f=first(j.name);
  if(stage==="new")return `Sorry we missed you, this is Rock Solid. Is it an emergency? Reply 1 and we'll call right back, or 2 to schedule.`;
- if(stage==="sched")return `Hi ${f}, your Rock Solid crew is set for tomorrow, 10 to 12 AM. If you know where the tank lid is, mark it with a flag.`;
+ if(stage==="sched")return `Hi ${f}, your Rock Solid crew is set for tomorrow, 10 AM to 12 PM. If you know where the tank lid is, mark it with a flag.`;
  if(stage==="done"){
   if(/inspection/i.test(j.type))return `Here's your inspection report with photos and camera video: rocksolid.report/${j.id}. Questions? Just reply.`;
   return `Thanks for having us out, ${f}! If we did right by you, a quick Google review helps a lot: ${REVLINK[j.loc]}`;}
