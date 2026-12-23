@@ -276,6 +276,21 @@ b,strong{font-weight:800}
 .incl b{display:block;font-size:18px;margin:6px 0}
 .incl p{margin:0;font-size:15px;color:#cfcec6}
 .incl small{display:block;margin-top:10px;font-size:12.5px;color:var(--mut)}
+.vsx{display:grid;grid-template-columns:1fr 1.4fr;gap:16px;margin-top:24px}
+.vsx h4{margin:0 0 10px;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em}
+.pub{background:#fff;border-radius:16px;padding:22px;color:#151514}
+.pub h4{color:#6b6a62}
+.pub>b{display:block;font-family:Archivo,sans-serif;font-weight:900;font-size:64px;line-height:1;margin-bottom:12px}
+.pub ul{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:15px;color:#3d3c37}
+.pub li span{font-weight:900;color:#151514;display:inline-block;min-width:34px}
+.miss{background:#151514;border-radius:16px;padding:22px;color:var(--ink)}
+.miss h4{color:#ff7a6b}
+.miss ul{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.miss li{display:flex;gap:12px;align-items:flex-start}
+.miss i{font-style:normal;flex:0 0 26px;height:26px;border-radius:50%;background:#3a1d1a;color:#ff7a6b;display:grid;place-items:center;font-weight:900;font-size:13px}
+.miss b{display:block;font-size:16px}
+.miss span{font-size:14px;color:var(--mut)}
+@media(max-width:820px){.vsx{grid-template-columns:1fr}}
 @media(max-width:900px){.works{grid-template-columns:1fr 1fr}.incl{grid-template-columns:1fr 1fr}.find{grid-template-columns:1fr}}
 @media(max-width:560px){.incl{grid-template-columns:1fr}.sum b{font-size:28px}}
 </style>
@@ -287,7 +302,7 @@ b,strong{font-weight:800}
 <section class="band"><div class="wrap hero">
   <div>
     <h1>Marketing inspection report</h1>
-    <p class="lede">You give homeowners a camera inspection before you quote a repair. We did the same for your online presence: what's working, what needs repair, and what's at risk. <b>Everything here is something you can check yourself.</b></p>
+    <p class="lede">You give homeowners a camera inspection before you quote a repair. We did the same for your online presence. There's a lot being published, but the basics underneath it need repair. <b>Everything here is something you can check yourself.</b></p>
     <div class="sum">
       <div><b class="cg">4</b><span>Working</span></div>
       <div><b class="cr">4</b><span>Need repair</span></div>
@@ -421,28 +436,31 @@ b,strong{font-weight:800}
 </div></section>
 
 <section class="band paper"><div class="wrap">
-  <h2>Scope check</h2>
-  <p class="lede">What we could see being done, next to what moves calls for a septic company.</p>
-  <div class="scroll"><table class="scope">
-    <thead><tr><th>Work</th><th>Found</th></tr></thead>
-    <tbody>
-      <tr><td>Blog posts, about six a month</td><td class="sy">Yes</td></tr>
-      <tr><td>Town and county pages</td><td class="sy">Yes</td></tr>
-      <tr><td>Press releases on paid newswires</td><td class="sy">Yes</td></tr>
-      <tr><td>Greenville and Greer map profiles</td><td class="sy">Yes</td></tr>
-      <tr><td>Listings matched across the web</td><td class="sn">No</td></tr>
-      <tr><td>Website errors fixed</td><td class="sn">No</td></tr>
-      <tr><td>Structured data for Google</td><td class="sn">No</td></tr>
-      <tr><td>Profiles set up within Google's address rules</td><td style="color:#8a5a00">Unclear</td></tr>
-      <tr><td>Call tracking and a calls report</td><td class="sn">No</td></tr>
-    </tbody>
-  </table></div>
-  <p class="mut" style="font-size:14px;margin-top:12px">Based on what's publicly visible on December 22 and 23, 2026. Your current provider may be doing work we can't see.</p>
+  <h2>90+ pages published. The basics are still missing.</h2>
+  <p class="lede" style="color:#151514">There's no shortage of content going up. But it's going up on a foundation that hasn't been fixed, and nothing shows whether any of it brings in a call.</p>
+  <div class="vsx">
+    <div class="pub">
+      <h4>Published this year</h4>
+      <b>90+</b>
+      <ul><li><span>48</span> blog posts</li><li><span>32</span> town and county pages</li><li><span>10+</span> paid press releases</li><li><span>1</span> paid "Top 5" article</li><li>Profiles on LeetCode and Product Hunt</li></ul>
+    </div>
+    <div class="miss">
+      <h4>Still missing</h4>
+      <ul>
+        <li><i>✕</i><div><b>Matching business info across the web</b><span>Old addresses and 7am to 8pm hours are still out there</span></div></li>
+        <li><i>✕</i><div><b>A website without visible errors</b><span>Broken email link, raw code on the page, empty FAQs, a review count that's 40 behind</span></div></li>
+        <li><i>✕</i><div><b>Structured data</b><span>The code that tells Google your services, hours and reviews</span></div></li>
+        <li><i>✕</i><div><b>Profiles that hold up to Google's address rules</b><span>Your two best rankings depend on them</span></div></li>
+        <li><i>✕</i><div><b>Call tracking</b><span>So there's no way to see what any of the 90+ pages actually produced</span></div></li>
+      </ul>
+    </div>
+  </div>
+  <p class="mut" style="font-size:14px;margin-top:14px;color:#6b6a62">Based on what's publicly visible on December 22 and 23, 2026. Your current provider may be doing work we can't see.</p>
 </div></section>
 
 <section class="band" id="plan"><div class="wrap">
   <h2>Recommended repairs: $6,000 a month</h2>
-  <p class="lede">About what you spend now, covering every "No" above, plus the ads you asked about.</p>
+  <p class="lede">About what you spend now. It covers everything on the missing list, plus the ads you asked about.</p>
   <div class="incl">
     <div><em>01</em><b>Google profiles, done right</b><p>All three profiles set up within Google's rules, so your Greenville and Greer rankings aren't one report away from disappearing. Weekly posts, photos and review replies.</p><small>Fixes finding 01</small></div>
     <div><em>02</em><b>Listings cleanup and monitoring</b><p>One address, one phone number and 24/7 hours on every directory Google checks, kept that way every month.</p><small>Fixes finding 02</small></div>
